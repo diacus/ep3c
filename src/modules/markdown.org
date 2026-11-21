@@ -131,9 +131,10 @@ sync runs in both directions with the source's proportional position
 and the programmatic moves echo-suppressed, so scrolling either window
 does not fight the other.
 
-The toggle is bound on the =m p= chord of the leader through
-=ep3c-define-key= (see the =Markdown Mode= section above): =LEADER m p=
-shows or removes the preview window of the current buffer.
+The preview toggle is bound on the =m p= chord of the leader
+through =ep3c-define-key= (see the =Markdown Mode= section above):
+=LEADER m p= shows or removes the preview window of the current
+buffer.
 
 #+begin_src emacs-lisp
   (use-package native-md-preview
@@ -143,10 +144,16 @@ shows or removes the preview window of the current buffer.
 
 #+begin_src emacs-lisp
   (defun ep3c--markdown-leader-keys (mode-map)
-    "Bind the live preview toggle relative to the leader in MODE-MAP.
+    "Bind the live preview and display toggles relative to the leader in MODE-MAP.
 
 Called from `markdown-mode-hook' / `gfm-mode-hook', where markdown-mode
 is loaded and MODE-MAP already exists."
     (ep3c-define-key '(normal visual motion) mode-map
-                     "m p" #'native-md-preview-toggle))
+                     "m p" #'native-md-preview-toggle
+                     "m m" #'markdown-toggle-markup-hiding
+                     "m u" #'markdown-toggle-url-hiding
+                     "m i" #'markdown-toggle-inline-images
+                     "m a" #'markdown-toggle-math
+                     "m f" #'markdown-toggle-fontify-code-blocks-natively
+                     "m b" #'markdown-toggle-gfm-checkbox))
 #+end_src
