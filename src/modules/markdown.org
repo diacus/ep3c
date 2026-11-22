@@ -10,9 +10,7 @@ This module requires an external Markdown processor:
 To use a different processor, configure =markdown-command= before loading.
 
 * Markdown Mode
-The [[https://jblevins.org/projects/markdown-mode/][markdown-mode]] package provides a major mode for editing Markdown-formatted
-text in Emacs. It includes support for syntax highlighting, outline navigation,
-and various Markdown extensions.
+The [[https://jblevins.org/projects/markdown-mode/][markdown-mode]] package provides a major mode for editing Markdown-formatted text in Emacs. It includes support for syntax highlighting, outline navigation, and various Markdown extensions.
 
 #+begin_src emacs-lisp
   (use-package markdown-mode
@@ -116,25 +114,11 @@ reads the buffer text through pandoc, is unaffected.
 #+end_src
 
 * Live markdown preview
-The *[[https://github.com/diacus/native-md-preview.el][native-md-preview]]* package renders a live preview of the
-current markdown buffer entirely inside Emacs: the external processor
-(=markdown-command=, pandoc by default) converts the buffer,
-=libxml-parse-html-region= parses the HTML and =shr-insert-document=
-renders it in a per-document preview buffer (e.g.
-=*native-md-preview:README.md*=).  No HTTP servers, no websockets, no
-temporary output files.
+The *[[https://github.com/diacus/native-md-preview.el][native-md-preview]]* package renders a live preview of the current markdown buffer entirely inside Emacs: the external processor (=markdown-command=, pandoc by default) converts the buffer, =libxml-parse-html-region= parses the HTML and =shr-insert-document= renders it in a per-document preview buffer (e.g. =*native-md-preview:README.md*=).  No HTTP servers, no websockets, no temporary output files.
 
-The preview refreshes on idle edits -- saving is not required -- and
-re-anchors on every re-render, so it stays at the source's view instead
-of jumping back to the top when the buffer is edited in place.  Scroll
-sync runs in both directions with the source's proportional position
-and the programmatic moves echo-suppressed, so scrolling either window
-does not fight the other.
+The preview refreshes on idle edits -- saving is not required -- and re-anchors on every re-render, so it stays at the source's view instead of jumping back to the top when the buffer is edited in place.  Scroll sync runs in both directions with the source's proportional position and the programmatic moves echo-suppressed, so scrolling either window does not fight the other.
 
-The preview toggle is bound on the =m p= chord of the leader
-through =ep3c-define-key= (see the =Markdown Mode= section above):
-=LEADER m p= shows or removes the preview window of the current
-buffer.
+The preview toggle is bound on the =m p= chord of the leader through =ep3c-define-key= (see the =Markdown Mode= section above): =LEADER m p= shows or removes the preview window of the current buffer.
 
 #+begin_src emacs-lisp
   (use-package native-md-preview

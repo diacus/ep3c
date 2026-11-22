@@ -3,93 +3,90 @@
 #+STARTUP: overview
 
 * General settings
-  #+begin_src emacs-lisp
-    (use-package org
-      :ensure nil
-      :config
-      (setq org-M-RET-may-split-line '((default . nil)))
-      (setq org-insert-heading-respect-content t)
-      (setq org-log-done 'time)
-      (setq org-log-into-drawer t))
-  #+end_src
+#+begin_src emacs-lisp
+  (use-package org
+    :ensure nil
+    :config
+    (setq org-M-RET-may-split-line '((default . nil)))
+    (setq org-insert-heading-respect-content t)
+    (setq org-log-done 'time)
+    (setq org-log-into-drawer t))
+#+end_src
 
-  Jump to heading, as describes at [[https://stackoverflow.com/questions/15011703/is-there-an-emacs-org-mode-command-to-jump-to-an-org-heading][Stackoverflow]]
-  #+begin_src emacs-lisp
-    ;; Basic settings
-    (setq org-goto-interface 'outline-path-completion
-          org-goto-max-level 10
-          org-outline-path-complete-in-steps nil)
+Jump to heading, as describes at [[https://stackoverflow.com/questions/15011703/is-there-an-emacs-org-mode-command-to-jump-to-an-org-heading][Stackoverflow]]
+#+begin_src emacs-lisp
+  ;; Basic settings
+  (setq org-goto-interface 'outline-path-completion
+        org-goto-max-level 10
+        org-outline-path-complete-in-steps nil)
 
-    ;; Enable indent mode
-    (add-hook 'org-mode-hook (lambda () (org-indent-mode 1)))
+  ;; Enable indent mode
+  (add-hook 'org-mode-hook (lambda () (org-indent-mode 1)))
 
-    ;; Disable flycheck in org-src mode (only if flycheck is loaded)
-    (add-hook 'org-src-mode-hook
-              (lambda ()
-                (when (bound-and-true-p flycheck-mode)
-                  (flycheck-mode -1))))
-  #+end_src
+  ;; Disable flycheck in org-src mode (only if flycheck is loaded)
+  (add-hook 'org-src-mode-hook
+            (lambda ()
+              (when (bound-and-true-p flycheck-mode)
+                (flycheck-mode -1))))
+#+end_src
 
-  Include =.org.gpg= files in =org-agenda-files= following [[https://emacs.stackexchange.com/questions/36542/include-org-gpg-files-in-org-agenda][StackExchange
-  (emacs) answer]]
+Include =.org.gpg= files in =org-agenda-files= following [[https://emacs.stackexchange.com/questions/36542/include-org-gpg-files-in-org-agenda][StackExchange (emacs) answer]].
 
-  #+begin_src emacs-lisp
-    (unless (string-match-p "\\.gpg" org-agenda-file-regexp)
-      (setq org-agenda-file-regexp "\\`[^.].*\\.org\\\(\\.gpg\\\)?\\'"))
-  #+end_src
+#+begin_src emacs-lisp
+  (unless (string-match-p "\\.gpg" org-agenda-file-regexp)
+    (setq org-agenda-file-regexp "\\`[^.].*\\.org\\\(\\.gpg\\\)?\\'"))
+#+end_src
 
 
 Use [[https://orgmode.org/manual/Handling-Links.html#DOCF30][org-id]] to link to org headings by ID
-  #+begin_src emacs-lisp
-    (require 'org-id)
-  #+end_src
+#+begin_src emacs-lisp
+  (require 'org-id)
+#+end_src
 * *TODO* Keywords
-  Custom TODO keywords with semantic faces (theme-agnostic):
-  - TODO :: Things selected to do at some point (shadow, light)
-  - NEXT :: Things selected to do in the short term (warning, normal)
-  - WORK :: Things in progress (success, bold)
-  - WAIT :: Things in progress but waiting some event (error, bold)
-  - DONE :: Things completed (success, strikethrough)
-  - KILL :: Things canceled (shadow, strikethrough)
+Custom TODO keywords with semantic faces (theme-agnostic):
+- TODO :: Things selected to do at some point (shadow, light)
+- NEXT :: Things selected to do in the short term (warning, normal)
+- WORK :: Things in progress (success, bold)
+- WAIT :: Things in progress but waiting some event (error, bold)
+- DONE :: Things completed (success, strikethrough)
+- KILL :: Things canceled (shadow, strikethrough)
 
-  #+begin_src emacs-lisp
-    (setq org-todo-keywords
+#+begin_src emacs-lisp
+  (setq org-todo-keywords
           '((sequence "TODO(t)" "NEXT(n)" "WORK(i)" "WAIT(w)" "|" "DONE(d)" "KILL(k)")))
 
-    ;; Faces for agenda view (org-modern doesn't apply there)
-    (setq org-todo-keyword-faces
+  ;; Faces for agenda view (org-modern doesn't apply there)
+  (setq org-todo-keyword-faces
           '(("TODO" . (:inherit shadow :weight light))
-            ("NEXT" . (:inherit warning :weight normal))
-            ("WORK" . (:inherit success :weight bold))
-            ("WAIT" . (:inherit error :weight bold))
-            ("DONE" . (:inherit success :strike-through t))
-            ("KILL" . (:inherit shadow :strike-through t))))
-  #+end_src
+          ("NEXT" . (:inherit warning :weight normal))
+          ("WORK" . (:inherit success :weight bold))
+          ("WAIT" . (:inherit error :weight bold))
+          ("DONE" . (:inherit success :strike-through t))
+          ("KILL" . (:inherit shadow :strike-through t))))
+#+end_src
 
 * Org Agenda
-Sometimes I need to focus only in one or a few org agenda topics,
-these functions help out manipulate =org-agenda-files= list easily.
+Sometimes I need to focus only in one or a few org agenda topics, these functions help out manipulate =org-agenda-files= list easily.
   
 ** TODO Teak =*Org Agenda*= buffer
-Implement settings like the ones at [[https://librephoenix.com/2023-12-30-making-org-agenda-look-beautiful][Making Org Agenda Look Beautiful]]
-by [[https://www.youtube.com/watch?v=a_WNtuefREM][LibrePhenix]].
+Implement settings like the ones at [[https://librephoenix.com/2023-12-30-making-org-agenda-look-beautiful][Making Org Agenda Look Beautiful]] by [[https://www.youtube.com/watch?v=a_WNtuefREM][LibrePhenix]].
 
 ** Category Icons
 #+begin_src emacs-lisp
   ;; Set category icons
   (setq org-agenda-category-icon-alist
         `(("learn"  ,(list (all-the-icons-faicon   "graduation-cap" :height 0.8)) nil nil :ascent center)
-  	("home"   ,(list (all-the-icons-faicon   "home" :v-adjust 0.005)) nil nil :ascent center)
-  	("travel" ,(list (all-the-icons-faicon   "plane" :v-adjust 0.005)) nil nil :ascent center)
-  	("book"   ,(list (all-the-icons-faicon   "book" :height 0.9)) nil nil :ascent center)
-  	("notes"  ,(list (all-the-icons-faicon   "sticky-note" :height 0.9)) nil nil :ascent center)
-  	("govern" ,(list (all-the-icons-faicon   "building-o" :height 0.9)) nil nil :ascent center)
-  	("self"   ,(list (all-the-icons-material "person" :height 0.9)) nil nil :ascent center)
-  	("family" ,(list (all-the-icons-material "people" :height 0.9)) nil nil :ascent center)
-  	("auto"   ,(list (all-the-icons-material "directions_car" :height 0.9)) nil nil :ascent center)
-  	("cine"   ,(list (all-the-icons-material "local_movies" :height 0.9)) nil nil :ascent center)
-  	("money"  ,(list (all-the-icons-material "attach_money" :height 0.9)) nil nil :ascent center)
-  	("fit"    ,(list (all-the-icons-material "fitness_center" :height 0.9)) nil nil :ascent center)
+          ("home"   ,(list (all-the-icons-faicon   "home" :v-adjust 0.005)) nil nil :ascent center)
+          ("travel" ,(list (all-the-icons-faicon   "plane" :v-adjust 0.005)) nil nil :ascent center)
+          ("book"   ,(list (all-the-icons-faicon   "book" :height 0.9)) nil nil :ascent center)
+          ("notes"  ,(list (all-the-icons-faicon   "sticky-note" :height 0.9)) nil nil :ascent center)
+          ("govern" ,(list (all-the-icons-faicon   "building-o" :height 0.9)) nil nil :ascent center)
+          ("self"   ,(list (all-the-icons-material "person" :height 0.9)) nil nil :ascent center)
+          ("family" ,(list (all-the-icons-material "people" :height 0.9)) nil nil :ascent center)
+          ("auto"   ,(list (all-the-icons-material "directions_car" :height 0.9)) nil nil :ascent center)
+          ("cine"   ,(list (all-the-icons-material "local_movies" :height 0.9)) nil nil :ascent center)
+          ("money"  ,(list (all-the-icons-material "attach_money" :height 0.9)) nil nil :ascent center)
+          ("fit"    ,(list (all-the-icons-material "fitness_center" :height 0.9)) nil nil :ascent center)
   	))
 
   ;; Remove category names and scheduling type from agenda view
@@ -102,79 +99,73 @@ by [[https://www.youtube.com/watch?v=a_WNtuefREM][LibrePhenix]].
 #+end_src
 
 * Evil Org
-  [[https://github.com/Somelauw/evil-org-mode][evil-org]] package adds key-bindings to Emacs org-mode.
-  Guarded on the module list: evil-org is an evil-only package
-  (`(require 'evil)' at its top), and its `:hook' deferral would
-  load it on the first org-mode buffer even with the evil.org
-  module disabled -- quietly pulling evil, treemacs-evil and every
-  `with-eval-after-load' rebind into the process.
-  #+begin_src emacs-lisp
-    (use-package evil-org
-      :ensure t
-      :if (member 'evil ep3c-modules)
-      :after org
-      :hook (org-mode . evil-org-mode)
-      :config
-      (require 'evil-org-agenda)
-      (evil-org-agenda-set-keys))
-  #+end_src
+[[https://github.com/Somelauw/evil-org-mode][evil-org]] package adds key-bindings to Emacs org-mode. Guarded on the module list: evil-org is an evil-only package (`(require 'evil)' at its top), and its `:hook' deferral would load it on the first org-mode buffer even with the evil.org module disabled -- quietly pulling evil, treemacs-evil and every `with-eval-after-load' rebind into the process.
 
-  If Emacs runs inside a terminal, =TAB= key might not work as expected
-  (being bound to =evil-jump-forward= instead of =org-tab= or
-  =org-cycle=).
+#+begin_src emacs-lisp
+  (use-package evil-org
+    :ensure t
+    :if (member 'evil ep3c-modules)
+    :after org
+    :hook (org-mode . evil-org-mode)
+    :config
+    (require 'evil-org-agenda)
+    (evil-org-agenda-set-keys))
+      #+end_src
 
-  #+begin_src emacs-lisp
-    (add-hook 'org-mode-hook
-	      (lambda ()
-		;; Only apply this in terminal mode
-		(unless (display-graphic-p)
-		  ;; Prevent Evil from binding C-i (Tab) to evil-jump-forward
-		  (setq evil-want-C-i-jump nil)
-		  ;; Bind TAB to org-cycle in normal state.  Guarded: the
-		  ;; raw `evil-define-key' macro call fired from this hook
-		  ;; for every org buffer that a daemon creates before a
-		  ;; GUI frame exists -- and crashed outright (void
-		  ;; function) when the evil.org module was disabled.
-		  (when (featurep 'evil)
-		    (evil-define-key* 'normal 'global (kbd "TAB") 'org-cycle)))))
-  #+end_src
+If Emacs runs inside a terminal, =TAB= key might not work as expected (being bound to =evil-jump-forward= instead of =org-tab= or =org-cycle=).
+
+#+begin_src emacs-lisp
+  (add-hook 'org-mode-hook
+  	  (lambda ()
+  	    ;; Only apply this in terminal mode
+  	    (unless (display-graphic-p)
+  	      ;; Prevent Evil from binding C-i (Tab) to evil-jump-forward
+  	      (setq evil-want-C-i-jump nil)
+  	      ;; Bind TAB to org-cycle in normal state.  Guarded: the
+  	      ;; raw `evil-define-key' macro call fired from this hook
+  	      ;; for every org buffer that a daemon creates before a
+  	      ;; GUI frame exists -- and crashed outright (void
+  	      ;; function) when the evil.org module was disabled.
+  	      (when (featurep 'evil)
+  		(evil-define-key* 'normal 'global (kbd "TAB") 'org-cycle)))))
+#+end_src
 
 * Look and feel
-  Take ideas from [[https://zzamboni.org/post/beautifying-org-mode-in-emacs/][Beautifying Org Mode in Emacs]] blog post
-  #+begin_src emacs-lisp
-    (setq org-hide-emphasis-markers t)
+Take ideas from [[https://zzamboni.org/post/beautifying-org-mode-in-emacs/][Beautifying Org Mode in Emacs]] blog post.
+#+begin_src emacs-lisp
+  (setq org-hide-emphasis-markers t)
 
-    (font-lock-add-keywords 'org-mode
-    			'(("^ *\\([-]\\) "
-    			   (0 (prog1 ()
-    				(compose-region (match-beginning 1)
-    						(match-end 1)
-    						"•"))))))
+  (font-lock-add-keywords 'org-mode
+                      '(("^ *\\([-]\\) "
+                          (0 (prog1 ()
+                              (compose-region (match-beginning 1)
+                                              (match-end 1)
+                                              "•"))))))
 
-    (custom-theme-set-faces
-     'user
-     '(org-level-8 ((t (:inherit default :height 1.0))))
-     '(org-level-7 ((t (:inherit default :height 1.0))))
-     '(org-level-6 ((t (:inherit default :height 1.0))))
-     '(org-level-5 ((t (:inherit default :height 1.0))))
-     '(org-level-4 ((t (:inherit default :height 1.1))))
-     '(org-level-3 ((t (:inherit default :height 1.25))))
-     '(org-level-2 ((t (:inherit default :height 1.5))))
-     '(org-level-1 ((t (:inherit default :height 1.75))))
-     '(org-document-title ((t (:inherit default :height 2.0 :underline nil))))
-     '(org-block ((t (:inherit fixed-pitch))))
-     '(org-code ((t (:inherit (shadow fixed-pitch)))))
-     '(org-document-info ((t (:foreground "dark orange"))))
-     '(org-document-info-keyword ((t (:inherit (shadow fixed-pitch)))))
-     '(org-indent ((t (:inherit (org-hide fixed-pitch)))))
-     '(org-link ((t (:foreground "royal blue" :underline t))))
-     '(org-meta-line ((t (:inherit (font-lock-comment-face fixed-pitch)))))
-     '(org-property-value ((t (:inherit fixed-pitch))) t)
-     '(org-special-keyword ((t (:inherit (font-lock-comment-face fixed-pitch)))))
-     '(org-table ((t (:inherit fixed-pitch :foreground "#83a598"))))
-     '(org-tag ((t (:inherit (shadow fixed-pitch) :weight bold :height 0.8))))
-     '(org-verbatim ((t (:inherit (shadow fixed-pitch))))))
-  #+end_src
+  (custom-theme-set-faces
+      'user
+      '(org-level-8 ((t (:inherit default :height 1.0))))
+      '(org-level-7 ((t (:inherit default :height 1.0))))
+      '(org-level-6 ((t (:inherit default :height 1.0))))
+      '(org-level-5 ((t (:inherit default :height 1.0))))
+      '(org-level-4 ((t (:inherit default :height 1.1))))
+      '(org-level-3 ((t (:inherit default :height 1.25))))
+      '(org-level-2 ((t (:inherit default :height 1.5))))
+      '(org-level-1 ((t (:inherit default :height 1.75))))
+      '(org-document-title ((t (:inherit default :height 2.0 :underline nil))))
+      '(org-block ((t (:inherit fixed-pitch))))
+      '(org-code ((t (:inherit (shadow fixed-pitch)))))
+      '(org-document-info ((t (:foreground "dark orange"))))
+      '(org-document-info-keyword ((t (:inherit (shadow fixed-pitch)))))
+      '(org-indent ((t (:inherit (org-hide fixed-pitch)))))
+      '(org-link ((t (:foreground "royal blue" :underline t))))
+      '(org-meta-line ((t (:inherit (font-lock-comment-face fixed-pitch)))))
+      '(org-property-value ((t (:inherit fixed-pitch))) t)
+      '(org-special-keyword ((t (:inherit (font-lock-comment-face fixed-pitch)))))
+      '(org-table ((t (:inherit fixed-pitch :foreground "#83a598"))))
+      '(org-tag ((t (:inherit (shadow fixed-pitch) :weight bold :height 0.8))))
+      '(org-verbatim ((t (:inherit (shadow fixed-pitch))))))
+#+end_src
 ** Org bullets
   #+begin_src emacs-lisp
     (use-package org-bullets
@@ -289,46 +280,46 @@ by [[https://www.youtube.com/watch?v=a_WNtuefREM][LibrePhenix]].
    #+end_src
 
 * Orgmode babel
-  Org [[https://orgmode.org/worg/org-contrib/babel/languages/index.html][Babel]] supports a growing number of programming languages.
-  #+begin_src emacs-lisp
-    (use-package ob-restclient
-      :ensure t)
+Org [[https://orgmode.org/worg/org-contrib/babel/languages/index.html][Babel]] supports a growing number of programming languages.
+#+begin_src emacs-lisp
+  (use-package ob-restclient
+    :ensure t)
 
-    (org-babel-do-load-languages
-     'org-babel-load-languages
-     '((awk        . t)
-       (dot        . t)
-       (haskell    . t)
-       (js         . t)
-       (python     . t)
-       (restclient . t)
-       (shell      . t)
-       (sql        . t)
-       (sqlite     . t)))
-  #+end_src
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((awk        . t)
+     (dot        . t)
+     (haskell    . t)
+     (js         . t)
+     (python     . t)
+     (restclient . t)
+     (shell      . t)
+     (sql        . t)
+     (sqlite     . t)))
+#+end_src
 
 * Org utils
-  #+begin_src emacs-lisp
-    (use-package org-utils
-      :quelpa (org-utils :fetcher github :repo "diacus/org-utils"))
-  #+end_src
+#+begin_src emacs-lisp
+  (use-package org-utils
+    :quelpa (org-utils :fetcher github :repo "diacus/org-utils"))
+#+end_src
 
 ** TODO Add org-agenda helper functions to org-utils package
 
 * Key bindings
-  | Bind key | to function |
-  |----------+-------------|
-  | =SPC= =o= =a=  | =org-agenda=  |
-  | =SPC= =o= =c=  | =org-capture= |
-  | =SPC= =c=      | =org-capture= (the vanilla =C-c c= chord without evil) |
+| Bind key | to function                                        |
+|----------+----------------------------------------------------|
+| =SPC= =o= =a=  | =org-agenda=                                         |
+| =SPC= =o= =c=  | =org-capture=                                        |
+| =SPC= =c=    | =org-capture= (the vanilla =C-c c= chord without evil) |
 
-  #+begin_src emacs-lisp
-    ;; The leader `c' slot gives org-capture its vanilla C-c c chord
-    ;; back without evil; haskell-mode keeps shadowing it locally with
-    ;; its own `c c' compile tree, so both coexist.
-    (ep3c-define-key '(normal visual) 'global
-      "o a" #'org-agenda
-      "o c" #'org-capture
-      "c"   #'org-capture)
-  #+end_src
+#+begin_src emacs-lisp
+  ;; The leader `c' slot gives org-capture its vanilla C-c c chord
+  ;; back without evil; haskell-mode keeps shadowing it locally with
+  ;; its own `c c' compile tree, so both coexist.
+  (ep3c-define-key '(normal visual) 'global
+  		 "o a" #'org-agenda
+  		 "o c" #'org-capture
+  		 "c"   #'org-capture)
+#+end_src
 
