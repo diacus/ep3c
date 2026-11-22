@@ -2,157 +2,242 @@
 #+AUTHOR: Diacus Mágnuz
 #+STARTUP: overview logdrawer
 
-* Writing mode setup
-For writing text documents enable margins and line wrapping.
+For writing prose ~ep3c-writing-mode~ turns a buffer into a comfortable reading and writing view: margins and soft line wrapping.  It is a buffer-local minor mode, toggled on demand with =LEADER w t=; with the startup customization on (see below) new org and markdown buffers open in it automatically.
 
-~visual-fill-column-mode~ requires ~visual-line-mode~, so both are turned on together; this gives a centered reading column for prose instead of hard wrapping at ~fill-column~.
+~visual-line-mode~ only switches word wrapping on.  ~visual-fill-column-mode~ narrows the text area, and needs ~visual-line-mode~ under it, so both are turned on together: the mode adds the package's own ~visual-fill-column-for-vline~ hook function to ~visual-line-mode-hook~ and then enables ~visual-line-mode~, and the hook enables ~visual-fill-column-mode~ in step, in either direction. The text is centered in the reading column too (~visual-fill-column-center-text~, buffer-local; the same flip ~visual-fill-column-toggle-center-text~ performs, just set explicitly so toggling the mode off reverts it deterministically), giving a centered reading column for prose instead of hard wrapping at ~fill-column~.
 
-In org buffers headings and table lines are excluded from the wrapping. Emacs decides wrapping buffer-wide (~truncate-lines~), so body text and fixed-shape lines cannot mix wrap and truncate; instead ~ep3c-org-display-mode~ (enabled automatically by the setup, toggleable per buffer with ~M-x~) handles them with display properties: heading tags are fully hidden and long heading text is truncated at the edge of the reading column with an ellipsis (~…~), and a table row wider than the reading column stays on a single display line, cut the same way, instead of wrapping. Truncation keeps the table grid readable — each row is one display line; the columns past the edge are simply not shown. The hidden text stays in the buffer and can still be edited, and ~M-x visible-mode~ reveals it. Toggling the mode off restores the stock org display; existing files may then want ~M-x org-align-all-tags~ once to tidy tags at the default column.
+The mode only auto-attaches in ~org-mode~ and markdown buffers (~markdown-mode-hook~ / ~gfm-mode-hook~); other ~text-mode~ buffers (tex, ledger, yaml, ...) keep the stock display, and =LEADER w t= works in them too but is a no-op visual change beyond the wrap and margins in prose-like buffers.
+
+In org buffers, in addition to wrapping: emphasis markers are hidden buffer-locally (~org-hide-emphasis-markers~; the global default set by the orgmode module is also ~t~, but toggling the mode off forces a buffer-local ~nil~, so =LEADER w t= is an honest show-the-markers revert in every org buffer, and ~org-restart-font-lock~ re-applies it buffer-wide); headings and table lines are also handled by ~ep3c-org-display-mode~ (enabled by the mode, see below).  Toggling back on re-hides everything.
+
+In markdown buffers the mode also hides markup and URLs (~markdown-toggle-markup-hiding~ / ~markdown-toggle-url-hiding~, called with explicit on/off arguments, which are buffer-local), and displays inline images (~markdown-display-inline-images~; skipped in frames without image support, e.g. a terminal).  The =LEADER m= chords bound by the markdown module remain free independent per-buffer toggles on top of the mode.
+
+Toggling the mode off reverts everything to the stock display: margins and wrap off, emphasis markers shown again, inline image overlays removed, and markup/URL hiding disabled.  In org buffers, existing files may then want ~M-x org-align-all-tags~ once to tidy tags at the default column.
+
+In org buffers headings and table lines are excluded from the wrapping. Emacs decides wrapping buffer-wide (~truncate-lines~), so body text and fixed-shape lines cannot mix wrap and truncate; instead ~ep3c-org-display-mode~ (enabled by ~ep3c-writing-mode~, also toggleable per buffer with ~M-x~) handles them with display properties: heading tags are fully hidden and long heading text is truncated at the edge of the reading column with an ellipsis (~…~), and a table row wider than the reading column stays on a single display line, cut the same way, instead of wrapping. Truncation keeps the table grid readable — each row is one display line; the columns past the edge are simply not shown. The hidden text stays in the buffer and can still be edited, and ~M-x visible-mode~ reveals it. Toggling the mode off restores the stock org display.
+
+Whether new org and markdown buffers start in the mode is governed by the ~ep3c-writing-mode-on-startup~ customization (default ~t~; ~M-x customize-variable~ to change and save it).
 
 #+begin_src emacs-lisp
   (use-package visual-fill-column
     :ensure t
-    :hook ((text-mode . ep3c--writing-mode-setup)
-  	 (org-mode  . ep3c--writing-mode-setup))
-    :config
-    (defun ep3c--writing-mode-setup ()
-      (message "setting up EP3C writing mode")
-      (visual-line-mode 1)
-      (visual-fill-column-mode 1)
-      (when (derived-mode-p 'org-mode)
-        (ep3c-org-display-mode 1))
-      (message "EP3C writing mode set up"))
+    :defer t)
 
-    (defvar ep3c--org-display-font-lock-keywords
-      '((ep3c--search-org-heading (0 (ep3c--fontify-org-heading)))
-        (ep3c--search-org-table-line (0 (ep3c--fontify-org-table-line))))
-      "Font-lock keywords that compact the display of org headings
+  (defcustom ep3c-writing-mode-on-startup t
+    "Whether new org and markdown buffers start in `ep3c-writing-mode'."
+    :group 'ep3c
+    :type 'boolean)
+
+  (defun ep3c--writing-mode-startup ()
+    "Enable `ep3c-writing-mode' in new prose buffers, when asked to."
+    (when ep3c-writing-mode-on-startup
+      (ep3c-writing-mode 1)))
+
+  (add-hook 'org-mode-hook      #'ep3c--writing-mode-startup)
+  (add-hook 'markdown-mode-hook #'ep3c--writing-mode-startup)
+  (add-hook 'gfm-mode-hook      #'ep3c--writing-mode-startup)
+#+end_src
+
+#+begin_src emacs-lisp
+  (define-minor-mode ep3c-writing-mode
+    "Buffer-local comfortable prose display, toggled per buffer.
+Turns on `visual-line-mode'; `visual-fill-column-mode' follows through
+the buffer-local `visual-line-mode-hook', with the text area centered
+(buffer-local `visual-fill-column-center-text').  In org buffers it also
+enables `ep3c-org-display-mode' and hides emphasis markers
+(buffer-local `org-hide-emphasis-markers'); in markdown buffers it
+hides markup and URLs and shows inline images.  Toggling the mode off
+reverts everything to the stock display."
+    :init-value nil
+    :lighter ""
+    :group 'ep3c
+    (cond
+     (ep3c-writing-mode
+      ;; Package-sanctioned pairing: add the hook before enabling, so
+      ;; `visual-fill-column-mode' follows `visual-line-mode' in both
+      ;; directions afterwards.
+      (add-hook 'visual-line-mode-hook #'visual-fill-column-for-vline nil t)
+      ;; Center the text.  The same flip `visual-fill-column-toggle-center-text'
+      ;; performs, set explicitly (buffer-local, default nil) so the
+      ;; off branch below reverts deterministically, and set BEFORE the
+      ;; mode enables, so the centered margins are computed at once.
+      (setq visual-fill-column-center-text t)
+      (visual-line-mode 1)
+      (cond
+       ((derived-mode-p 'org-mode)
+        (setq-local org-hide-emphasis-markers t)
+        (org-restart-font-lock)
+        (ep3c-org-display-mode 1))
+       ((derived-mode-p 'markdown-mode)
+        ;; From Lisp, explicit arguments: no argument means nil, and
+        ;; the toggles would read it as a positive prefix and enable.
+        (markdown-toggle-markup-hiding 1)
+        (markdown-toggle-url-hiding 1)
+        (when (display-images-p)
+          (markdown-display-inline-images)))))
+     (t
+      ;; Kill the margins before the wrap: deterministic even if the
+      ;; buffer-local hook is momentarily absent.  Uncenter first, so
+      ;; nothing prose-specific survives the disable.
+      (setq visual-fill-column-center-text nil)
+      (visual-fill-column-mode -1)
+      (visual-line-mode -1)
+      (remove-hook 'visual-line-mode-hook #'visual-fill-column-for-vline t)
+      (cond
+       ((derived-mode-p 'org-mode)
+        (setq-local org-hide-emphasis-markers nil)
+        ;; `-1' sweeps the display properties and flushes; the restart
+        ;; then re-runs the unfontify/refontify cycle that drops org's
+        ;; own invisible emphasis markers.
+        (ep3c-org-display-mode -1)
+        (org-restart-font-lock))
+       ((derived-mode-p 'markdown-mode)
+        ;; Guarded like the display call: imageless frames (terminal)
+        ;; get neither overlays nor a `clear-image-cache' error.
+        (when (display-images-p)
+          (markdown-remove-inline-images))
+        (markdown-toggle-markup-hiding -1)
+        (markdown-toggle-url-hiding -1))))))
+#+end_src
+
+#+begin_src emacs-lisp
+  ;; LEADER w was free; t = toggle.
+  (ep3c-define-key '(normal visual) 'global
+    "w t" #'ep3c-writing-mode)
+#+end_src
+
+#+begin_src emacs-lisp
+  (defvar ep3c--org-display-font-lock-keywords
+    '((ep3c--search-org-heading (0 (ep3c--fontify-org-heading)))
+      (ep3c--search-org-table-line (0 (ep3c--fontify-org-table-line))))
+    "Font-lock keywords that compact the display of org headings
 and table lines.  The matchers are functions so the buffer-local
 `org-complex-heading-regexp' is re-read on every fontification
 pass.")
 
-    (defvar ep3c--org-table-line-regexp "^[ \t]*[|+]"
-      "Regexp matching the first character of an org table line.")
+  (defvar ep3c--org-table-line-regexp "^[ \t]*[|+]"
+    "Regexp matching the first character of an org table line.")
 
-    (defun ep3c--search-org-heading (limit)
-      "Match the next org heading up to LIMIT, for font-lock."
-      (re-search-forward org-complex-heading-regexp limit t))
+  (defun ep3c--search-org-heading (limit)
+    "Match the next org heading up to LIMIT, for font-lock."
+    (re-search-forward org-complex-heading-regexp limit t))
 
-    (defun ep3c--search-org-table-line (limit)
-      "Match the next org table line up to LIMIT, for font-lock."
-      (re-search-forward ep3c--org-table-line-regexp limit t))
+  (defun ep3c--search-org-table-line (limit)
+    "Match the next org table line up to LIMIT, for font-lock."
+    (re-search-forward ep3c--org-table-line-regexp limit t))
 
-    (defun ep3c--clear-org-display-props (beg end)
-      "Remove EP3C truncation/hiding text properties between BEG and END.
+  (defun ep3c--clear-org-display-props (beg end)
+    "Remove EP3C truncation/hiding text properties between BEG and END.
 `display' and `invisible' are not font-lock-managed by default, so
 leftovers from earlier fontification passes have to be swept
 here.  Only EP3C's own properties are touched."
-      (let ((pos beg))
-        (while (< pos end)
-          (when (equal (get-text-property pos 'display) "…")
-            (remove-text-properties pos (1+ pos) '(display)))
-          (when (eq (get-text-property pos 'invisible) 'ep3c-org-display)
-            (remove-text-properties pos (1+ pos) '(invisible)))
-          (setq pos (1+ pos)))))
+    (let ((pos beg))
+      (while (< pos end)
+        (when (equal (get-text-property pos 'display) "…")
+          (remove-text-properties pos (1+ pos) '(display)))
+        (when (eq (get-text-property pos 'invisible) 'ep3c-org-display)
+          (remove-text-properties pos (1+ pos) '(invisible)))
+        (setq pos (1+ pos)))))
 
-    (defun ep3c--char-width (pos)
-      "Width in columns of the character at POS, as it is displayed.
+  (defun ep3c--char-width (pos)
+    "Width in columns of the character at POS, as it is displayed.
 A string `display' property, for example the narrowed value of an
 org table field, is measured as it will be shown."
-      (let ((display (get-text-property pos 'display)))
-        (string-width
-         (if (stringp display) display
-           (char-to-string (char-after pos))))))
+    (let ((display (get-text-property pos 'display)))
+      (string-width
+       (if (stringp display) display
+         (char-to-string (char-after pos))))))
 
-    (defun ep3c--truncate-display (beg end limit)
-      "Truncate the text between BEG and END at LIMIT columns.
+  (defun ep3c--truncate-display (beg end limit)
+    "Truncate the text between BEG and END at LIMIT columns.
 If the text is wider than LIMIT, the character at the column edge
 is replaced by an ellipsis and the rest is hidden.  The hidden
 text stays in the buffer and remains editable."
-      (let ((pos beg) (col 0) cut)
-        (while (and (< pos end) (not cut))
-          (let ((w (ep3c--char-width pos)))
-            (when (> (+ col w) limit)
-              (setq cut pos))
-            (setq col (+ col w)
-                  pos (1+ pos))))
-        (when cut
-          (put-text-property cut (1+ cut) 'display "…")
-          (put-text-property (1+ cut) end 'invisible 'ep3c-org-display))))
+    (let ((pos beg) (col 0) cut)
+      (while (and (< pos end) (not cut))
+        (let ((w (ep3c--char-width pos)))
+          (when (> (+ col w) limit)
+            (setq cut pos))
+          (setq col (+ col w)
+                pos (1+ pos))))
+      (when cut
+        (put-text-property cut (1+ cut) 'display "…")
+        (put-text-property (1+ cut) end 'invisible 'ep3c-org-display))))
 
-    (defun ep3c--fontify-org-heading ()
-      "Hide the tags of the org heading matched at point and
+  (defun ep3c--fontify-org-heading ()
+    "Hide the tags of the org heading matched at point and
 truncate its text at the edge of the reading column."
-      (let* ((beg (match-beginning 0))
-             (end (match-end 0))
-             (limit (or visual-fill-column-width fill-column))
-             ;; Tags, found the same way `org-activate-tags' finds
-             ;; them; the regexp match starts at the whitespace run
-             ;; that right-aligns them, so the padding is hidden
-             ;; along with the tags.
-             (tag-beg (save-excursion
-                        (save-match-data
-                          (goto-char beg)
-                          (and (re-search-forward org-tag-group-re end t)
-                               (match-beginning 0)))))
-             ;; Heading text visible before the tags
-             (text-end (or tag-beg end)))
-        (ep3c--clear-org-display-props beg end)
-        ;; Tags (and the padding before them) are fully hidden
-        (when tag-beg
-          (put-text-property tag-beg end 'invisible 'ep3c-org-display))
-        ;; Display-truncate the heading text
-        (ep3c--truncate-display beg text-end limit))
-      nil)
+    (let* ((beg (match-beginning 0))
+           (end (match-end 0))
+           (limit (or visual-fill-column-width fill-column))
+           ;; Tags, found the same way `org-activate-tags' finds
+           ;; them; the regexp match starts at the whitespace run
+           ;; that right-aligns them, so the padding is hidden
+           ;; along with the tags.
+           (tag-beg (save-excursion
+                      (save-match-data
+                        (goto-char beg)
+                        (and (re-search-forward org-tag-group-re end t)
+                             (match-beginning 0)))))
+           ;; Heading text visible before the tags
+           (text-end (or tag-beg end)))
+      (ep3c--clear-org-display-props beg end)
+      ;; Tags (and the padding before them) are fully hidden
+      (when tag-beg
+        (put-text-property tag-beg end 'invisible 'ep3c-org-display))
+      ;; Display-truncate the heading text
+      (ep3c--truncate-display beg text-end limit))
+    nil)
 
-    (defun ep3c--fontify-org-table-line ()
-      "Truncate the org table line matched at point at the edge
+  (defun ep3c--fontify-org-table-line ()
+    "Truncate the org table line matched at point at the edge
 of the reading column, so the row keeps a single display line and
 the table stays aligned instead of wrapping."
-      (let* ((beg (match-beginning 0))
-             (end (line-end-position))
-             (limit (or visual-fill-column-width fill-column)))
-        (ep3c--clear-org-display-props beg end)
-        (ep3c--truncate-display beg end limit))
-      nil)
+    (let* ((beg (match-beginning 0))
+           (end (line-end-position))
+           (limit (or visual-fill-column-width fill-column)))
+      (ep3c--clear-org-display-props beg end)
+      (ep3c--truncate-display beg end limit))
+    nil)
 
-    (defun ep3c--sweep-org-display-props ()
-      "Sweep EP3C display properties out of every org heading and
+  (defun ep3c--sweep-org-display-props ()
+    "Sweep EP3C display properties out of every org heading and
 table line in the buffer."
-      (with-silent-modifications
-        (goto-char (point-min))
-        (while (re-search-forward org-complex-heading-regexp nil t)
-          (ep3c--clear-org-display-props (match-beginning 0)
-                                         (match-end 0)))
-        (goto-char (point-min))
-        (while (re-search-forward ep3c--org-table-line-regexp nil t)
-          (ep3c--clear-org-display-props (line-beginning-position)
-                                         (line-end-position)))))
+    (with-silent-modifications
+      (goto-char (point-min))
+      (while (re-search-forward org-complex-heading-regexp nil t)
+        (ep3c--clear-org-display-props (match-beginning 0)
+                                       (match-end 0)))
+      (goto-char (point-min))
+      (while (re-search-forward ep3c--org-table-line-regexp nil t)
+        (ep3c--clear-org-display-props (line-beginning-position)
+                                       (line-end-position)))))
 
-    (define-minor-mode ep3c-org-display-mode
-      "Buffer-local compact display for org headings and tables.
+  (define-minor-mode ep3c-org-display-mode
+    "Buffer-local compact display for org headings and tables.
 Fontifies org headings so that their tags are fully hidden and
 their text is display-truncated at the edge of the reading column
 with an ellipsis, and keeps org table lines wider than the reading
 column on a single display line the same way, instead of letting
-them wrap.  Only meaningful in `org-mode' buffers.  The hidden
-text stays in the buffer and remains editable.  Toggling the mode
-off restores the stock org display."
-      :init-value nil
-      :lighter ""
-      (cond
-       (ep3c-org-display-mode
-        (if (not (derived-mode-p 'org-mode))
-            ;; The setup hook is org-only; manual toggles elsewhere
-            ;; no-op.
-            (setq ep3c-org-display-mode nil)
-          (add-to-invisibility-spec 'ep3c-org-display)
-          (font-lock-add-keywords nil ep3c--org-display-font-lock-keywords)
-          (font-lock-flush)))
-       (t
-        (font-lock-remove-keywords nil ep3c--org-display-font-lock-keywords)
-        (when (derived-mode-p 'org-mode)
-          (ep3c--sweep-org-display-props))
-        (remove-from-invisibility-spec 'ep3c-org-display)
-        (font-lock-flush)))))
+them wrap.  Only meaningful in `org-mode' buffers, and enabled by
+`ep3c-writing-mode'.  The hidden text stays in the buffer and
+remains editable.  Toggling the mode off restores the stock org
+display."
+    :init-value nil
+    :lighter ""
+    (cond
+     (ep3c-org-display-mode
+      (if (not (derived-mode-p 'org-mode))
+          ;; The setup hook is org-only; manual toggles elsewhere
+          ;; no-op.
+          (setq ep3c-org-display-mode nil)
+        (add-to-invisibility-spec 'ep3c-org-display)
+        (font-lock-add-keywords nil ep3c--org-display-font-lock-keywords)
+        (font-lock-flush)))
+     (t
+      (font-lock-remove-keywords nil ep3c--org-display-font-lock-keywords)
+      (when (derived-mode-p 'org-mode)
+        (ep3c--sweep-org-display-props))
+      (remove-from-invisibility-spec 'ep3c-org-display)
+      (font-lock-flush))))
 #+end_src

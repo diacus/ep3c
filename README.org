@@ -2,26 +2,19 @@
 #+AUTHOR: Diacus Mágnuz
 #+STARTUP: logdrawer
 
-EP3C (Emacs Pretty Personal Portable Configuration) is a modular,
-batteries-included Emacs configuration. It uses =use-package= for
-declarative package management and organizes settings into independent
-modules written in Org mode.
+EP3C (Emacs Pretty Personal Portable Configuration) is a modular, batteries-included Emacs configuration. It uses =use-package= for declarative package management and organizes settings into independent modules written in Org mode.
 
-Modules are loaded via =org-babel-load-file= and can be enabled or
-disabled through Emacs' customization interface.
+Modules are loaded via =org-babel-load-file= and can be enabled or disabled through Emacs' customization interface.
 
 See the settings [[file:src/modules/*.org][here]].
 
 * Installation
-To install the settings, load =src/install.el= and call
-=(ep3c--setup)=. Follow these steps:
+To install the settings, load =src/install.el= and call =(ep3c--setup)=. Follow these steps:
 
 1. Clone the reepository and open this =README.org= file.
-2. Jump to the installer source code block: =C-s installer-script C-s
-   RET=
+2. Jump to the installer source code block: =C-s installer-script C-s RET=
 3. Execute the installer: =C-c C-c=
-4. When promped /Evaluate this emacs-lisp code block... (yes or no)/
-   reply *yes* and hit =RET=
+4. When promped /Evaluate this emacs-lisp code block... (yes or no)/ reply *yes* and hit =RET=
 
 #+NAME: installer-script
 #+begin_src emacs-lisp :results none
@@ -29,11 +22,9 @@ To install the settings, load =src/install.el= and call
   (ep3c--setup)
 #+end_src
 
-When installation is done, =*Customize Option: Ep3c Modules*= buffer
-will display, you can select the modules you want to load from there.
+When installation is done, =*Customize Option: Ep3c Modules*= buffer will display, you can select the modules you want to load from there.
 
-Once the Ep3c Modules option is ready for you, restart Emacs the way
-you usually do.
+Once the Ep3c Modules option is ready for you, restart Emacs the way you usually do.
 
 * Remove configuration
 To get rid of everything just delete =user-emacs-directory=
@@ -42,8 +33,7 @@ To get rid of everything just delete =user-emacs-directory=
   (delete-directory user-emacs-directory t t)
 #+end_src
 
-To delete the settings but keep the rest, only delete the =init.el=
-and =core.el= files and the =modules= folder.
+To delete the settings but keep the rest, only delete the =init.el= and =core.el= files and the =modules= folder.
 
 #+name: delete-settings-only
 #+begin_src emacs-lisp :results none
@@ -53,55 +43,28 @@ and =core.el= files and the =modules= folder.
 #+end_src
 
 * Testing
-The test suite is written with ERT and runs without a graphical
-session. To check the repository, from the project root run:
+The test suite is written with ERT and runs without a graphical session. To check the repository, from the project root run:
 
 #+name: run-tests
 #+begin_src sh :results none
   emacs -Q --batch -l test/run.el
 #+end_src
 
-If projectile is available, use =M-x projectile-test-project RET= then
-type the test command and hit =RET.= The test results will be available
-in the =*compilation*= buffer.
+If projectile is available, use =M-x projectile-test-project RET= then type the test command and hit =RET.= The test results will be available in the =*compilation*= buffer.
 
-The command exits with status 0 when every test passes and 1
-otherwise, which makes it usable as a CI entry point.
+The command exits with status 0 when every test passes and 1 otherwise, which makes it usable as a CI entry point.
 
 The suite covers the modules under =src/modules/= and the installer:
 
-- every module tangles into balanced Emacs Lisp, using the same
-  tangling semantics =org-babel-load-file= applies at startup;
-- every module carries the =#+TITLE=, =#+AUTHOR= and =#+STARTUP:
-  overview= properties;
-- the installer copies =init.el=, =core.el= and all modules into a
-  temporary =user-emacs-directory=, and unknown or legacy modules
-  are validated correctly.
+- every module tangles into balanced Emacs Lisp, using the same tangling semantics =org-babel-load-file= applies at startup;
+- every module carries the =#+TITLE=, =#+AUTHOR= and =#+STARTUP: overview= properties;
+- the installer copies =init.el=, =core.el= and all modules into a temporary =user-emacs-directory=, and unknown or legacy modules are validated correctly.
 
 * Keybindings
 ** Leader Key
-Most keybindings hang from a leader key.  With the evil module it is
-=ep3c-evil-leader= (default =SPC=); without it
-=ep3c-non-evil-leader= (default =C-c=), and =ep3c-define-key=
-re-points the whole tree -- the modules write their keys
-leader-relative either way.  Both are customization variables: set
-them with =M-x customize-variable= or in =custom.el=.  =C-c= is the
-namespace the manual reserves for the user, so in any buffer whose
-major mode binds =C-c C-x= chords the local mode wins over the
-leader; =which-key= shows the full tree under either leader.
+Most keybindings hang from a leader key.  With the evil module it is =ep3c-evil-leader= (default =SPC=); without it =ep3c-non-evil-leader= (default =C-c=), and =ep3c-define-key= re-points the whole tree -- the modules write their keys leader-relative either way.  Both are customization variables: set them with =M-x customize-variable= or in =custom.el=.  =C-c= is the namespace the manual reserves for the user, so in any buffer whose major mode binds =C-c C-x= chords the local mode wins over the leader; =which-key= shows the full tree under either leader.
 
-The tables below write =LEADER x y=: read as =SPC x y= with evil or
-=C-c x y= without it (or whatever key you customized the regime's
-leader to).  With evil, leader chords are live in normal and visual
-state -- the two states whose keys are commands -- and never in
-emacs state, where =SPC= types a space; bindings inside emacs state
-exist only through a major-mode map (dap's =d= tree on its
-=wanted-buffer= maps is the in-repo case).  Language modules may
-override leaves of the =LEADER p= run subtree inside their own
-major modes: =LEADER p r r= is the reserved leaf for "the
-language's REPL" (haskell registers =haskell-interactive-bring=
-there), and each override is bounded to that language's buffers
-only.
+The tables below write =LEADER x y=: read as =SPC x y= with evil or =C-c x y= without it (or whatever key you customized the regime's leader to).  With evil, leader chords are live in normal and visual state -- the two states whose keys are commands -- and never in emacs state, where =SPC= types a space; bindings inside emacs state exist only through a major-mode map (dap's =d= tree on its =wanted-buffer= maps is the in-repo case).  Language modules may override leaves of the =LEADER p= run subtree inside their own major modes: =LEADER p r r= is the reserved leaf for "the language's REPL" (haskell registers =haskell-interactive-bring= there), and each override is bounded to that language's buffers only.
 
 *** Projects (=LEADER p=)
 | Key        | Command                                 | Description               |
@@ -150,6 +113,33 @@ root and reuse the project's own buffer.
 | =LEADER o a= | org-agenda  | Open agenda                                                                |
 | =LEADER o c= | org-capture | Capture                                                                    |
 | =LEADER c=   | org-capture | Capture; restores the vanilla one-key chord (=C-c c=) when the leader is =C-c= |
+
+*** Writing mode (=LEADER w=)
+=ep3c-writing-mode= is a buffer-local prose display: soft wrapping
+(~visual-line-mode~) with a centered reading column
+(~visual-fill-column-mode~ following through ~visual-line-mode-hook~); in
+org buffers it also hides emphasis markers (buffer-locally) and enables
+the heading/tag and table compaction modes; in markdown buffers it hides
+markup and URLs and shows inline images.  Toggling it off reverts
+everything to the stock display.  New org and markdown buffers start in
+the mode when the customization ~ep3c-writing-mode-on-startup~ (default
+=t~) is on; no other ~text-mode~ buffers are touched automatically.
+| Key        | Command             | Description                      |
+|------------+---------------------+----------------------------------|
+| =LEADER w t= | ep3c-writing-mode | Toggle the writing display per buffer |
+
+*** Markdown (=LEADER m=)
+Bound in markdown/gfm buffers for independent, per-buffer display toggles
+on top of (or instead of) the writing mode.
+| Key        | Command                                       | Description                   |
+|------------+-----------------------------------------------+-------------------------------|
+| =LEADER m p= | native-md-preview-toggle                     | Toggle the live preview window |
+| =LEADER m m= | markdown-toggle-markup-hiding                | Hide/show markup              |
+| =LEADER m u= | markdown-toggle-url-hiding                   | Hide/show URLs                |
+| =LEADER m i= | markdown-toggle-inline-images                | Show/remove inline images     |
+| =LEADER m a= | markdown-toggle-math                         | Toggle math rendering         |
+| =LEADER m f= | markdown-toggle-fontify-code-blocks-natively | Toggle native code block faces |
+| =LEADER m b= | markdown-toggle-gfm-checkbox                 | Toggle GFM checkbox           |
 
 *** Terminal (=LEADER t=)
 The lowercase key opens the shell in a popup window, the uppercase
@@ -201,21 +191,13 @@ Tools to talk to Large Language Models.
 | =LEADER c c= | haskell-compile | Compile (haskell-mode) |
 
 *** Programming
-Comment toggling, one chord for every language: in visual state it
-toggles the selection, in normal state the current line.  In org
-buffers the major mode keeps its own =org-toggle-comment= on the
-literal =C-c ;=, which wins there.
+Comment toggling, one chord for every language: in visual state it toggles the selection, in normal state the current line.  In org buffers the major mode keeps its own =org-toggle-comment= on the literal =C-c ;=, which wins there.
 | Key      | Command             | Description                         |
 |----------+---------------------+-------------------------------------|
 | =LEADER ;= | ep3c-comment-toggle | Toggle comments (selection or line) |
 
 *** Tree (=LEADER e=)
-The treemacs file-tree commands hang from the leader (=C-c e …= in
-the non-evil regime): the upstream-recommended =C-x t= chords
-collide with tab-bar's =C-x t= prefix on Emacs 29+, replacing its
-whole tree.  They are also bound in treemacs' own evil state, so
-=LEADER e e= closes the tree when the cursor is already inside the
-treemacs window.
+The treemacs file-tree commands hang from the leader (=C-c e …= in the non-evil regime): the upstream-recommended =C-x t= chords collide with tab-bar's =C-x t= prefix on Emacs 29+, replacing its whole tree.  They are also bound in treemacs' own evil state, so =LEADER e e= closes the tree when the cursor is already inside the treemacs window.
 | Key        | Command                       |
 |------------+-------------------------------|
 | =LEADER e e= | treemacs                      |
@@ -226,20 +208,13 @@ treemacs window.
 | =LEADER e g= | treemacs-find-tag             |
 
 *** Docker (=LEADER D=)
-Lives on the leader's uppercase =D= slot, inside the which-key
-leader tree; uppercase to stay clear of the =LEADER d= dap subtree.
-Bound through =ep3c-define-key=: a plain =C-c D= =global-map=
-binding would race the leader map for the =C-c= prefix in the
-non-evil regime and lose, load-order dependent.
+Lives on the leader's uppercase =D= slot, inside the which-key leader tree; uppercase to stay clear of the =LEADER d= dap subtree. Bound through =ep3c-define-key=: a plain =C-c D= =global-map= binding would race the leader map for the =C-c= prefix in the non-evil regime and lose, load-order dependent.
 | Key        | Command |
 |------------+---------|
 | =LEADER D=   | docker  |
 
 ** Global Keybindings
-Chords that are *not* on the leader and live directly on
-=global-map=.  The leader-bound treemacs tree and docker commands
-are documented in their own sections above (Tree and Docker); only
-their genuinely keymap-root chords remain here.
+Chords that are *not* on the leader and live directly on =global-map=.  The leader-bound treemacs tree and docker commands are documented in their own sections above (Tree and Docker); only their genuinely keymap-root chords remain here.
 
 *** Treemacs
 | Key        | Command                |
@@ -290,21 +265,21 @@ The =C-x C-e= command line editor is the [[https://github.com/diacus/shell-edit.
 which ep3c pulls in through quelpa; the commands below are its.
 
 *** Vterm (vterm-mode)
-| Key     | Command          | Description                                                                                 |
-|---------+------------------+---------------------------------------------------------------------------------------------|
+| Key       | Command          | Description                                                                                          |
+|-----------+------------------+------------------------------------------------------------------------------------------------------|
 | =C-x C-e= | shell-edit-vterm | Edit the shell's current command line in its own buffer; =C-c C-c= puts it back on the prompt (Unix) |
 
 *** Eshell (eshell-mode)
-| Key     | Command            | Description                                                                       |
-|---------+--------------------+-----------------------------------------------------------------------------------|
+| Key       | Command           | Description                                                                           |
+|-----------+-------------------+---------------------------------------------------------------------------------------|
 | =C-x C-e= | shell-edit-eshell | Edit the current command line in its own buffer; =C-c C-c= puts it back on the prompt |
 
 *** Shell (shell-mode, any comint REPL)
-| Key     | Command            | Description                                                                       |
-|---------+--------------------+-----------------------------------------------------------------------------------|
+| Key       | Command           | Description                                                                           |
+|-----------+-------------------+---------------------------------------------------------------------------------------|
 | =C-x C-e= | shell-edit-comint | Edit the current command line in its own buffer; =C-c C-c= puts it back on the prompt |
 
 *** Term (term-mode)
-| Key     | Command           | Description                                                                       |
-|---------+-------------------+-----------------------------------------------------------------------------------|
+| Key       | Command         | Description                                                                                                    |
+|-----------+-----------------+----------------------------------------------------------------------------------------------------------------|
 | =C-x C-e= | shell-edit-term | Edit the current command line in its own buffer; in char mode the other raw =C-x= chords still reach the shell |
