@@ -150,3 +150,24 @@ possessing basic file management utilities.
     :config (treemacs-set-scope-type 'Tabs))
 #+end_src
 
+* Key bindings
+** Tree (=LEADER e=)
+The treemacs file-tree commands hang from the leader (=C-c e ...= in
+the non-evil regime): the upstream-recommended =C-x t= chords collide
+with tab-bar's =C-x t= prefix on Emacs 29+, replacing its whole tree.
+They are also bound in treemacs' own evil state, so =LEADER e e=
+closes the tree when the cursor is already inside the treemacs window.
+| Key          | Command                       |
+|--------------+-------------------------------|
+| =LEADER e e= | treemacs                      |
+| =LEADER e 1= | treemacs-delete-other-windows |
+| =LEADER e d= | treemacs-select-directory     |
+| =LEADER e b= | treemacs-bookmark             |
+| =LEADER e f= | treemacs-find-file            |
+| =LEADER e g= | treemacs-find-tag             |
+
+** Global (=M-0=)
+| Key   | Command                |
+|-------+------------------------|
+| =M-0= | treemacs-select-window |
+

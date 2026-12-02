@@ -87,3 +87,36 @@ external dependencies (when feasable).
           "p r v" #'projectile--popup-vterm
           "p r V" #'projectile-run-vterm))))
 #+end_src
+
+* Key bindings
+** Projects (=LEADER p=)
+| Key          | Command                                 | Description               |
+|--------------+-----------------------------------------+---------------------------|
+| =LEADER p p= | projectile-switch-project               | Switch project            |
+| =LEADER p f= | projectile-find-file                    | Find file in project      |
+| =LEADER p F= | projectile-find-file-other-frame        | Find file in other frame  |
+| =LEADER p b= | projectile-switch-to-buffer             | Switch buffer in project  |
+| =LEADER p B= | projectile-switch-to-buffer-other-frame | Switch buffer other frame |
+| =LEADER p k= | projectile-kill-buffers                 | Kill project buffers      |
+| =LEADER p c= | projectile-compile-project              | Compile project           |
+| =LEADER p t= | projectile-test-project                 | Test project              |
+
+** Run (=LEADER p r=)
+Lowercase opens the REPL in a popup window at the bottom, uppercase
+selects it in the current window. All of them run in the project
+root and reuse the project's own buffer.
+| Key            | Command                   | Description                                                                                                                                                                                  |
+|----------------+---------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| =LEADER p r s= | projectile--popup-shell   | shell popup                                                                                                                                                                                  |
+| =LEADER p r S= | projectile-run-shell      | shell in current window                                                                                                                                                                      |
+| =LEADER p r g= | projectile--popup-ghostel | ghostel popup                                                                                                                                                                                |
+| =LEADER p r G= | projectile-run-ghostel    | ghostel in current window                                                                                                                                                                    |
+| =LEADER p r e= | projectile--popup-eshell  | eshell popup                                                                                                                                                                                 |
+| =LEADER p r E= | projectile-run-eshell     | eshell in current window                                                                                                                                                                     |
+| =LEADER p r t= | projectile--popup-term    | term popup (Unix)                                                                                                                                                                            |
+| =LEADER p r T= | projectile-run-term       | term in current window (Unix)                                                                                                                                                                |
+| =LEADER p r v= | projectile--popup-vterm   | vterm popup (Unix)                                                                                                                                                                           |
+| =LEADER p r V= | projectile-run-vterm      | vterm in current window (Unix)                                                                                                                                                               |
+| =LEADER p r i= | projectile--popup-ielm    | ielm popup                                                                                                                                                                                   |
+| =LEADER p r I= | projectile-run-ielm       | ielm in current window                                                                                                                                                                       |
+| =LEADER p r r= | (per-mode)                | The language's REPL: language modules override this leaf inside their modes (haskell: =haskell-interactive-bring=); not a popup/uppercase pair -- one leaf, only where a language defines it |

@@ -307,11 +307,11 @@ Org [[https://orgmode.org/worg/org-contrib/babel/languages/index.html][Babel]] s
 ** TODO Add org-agenda helper functions to org-utils package
 
 * Key bindings
-| Bind key | to function                                        |
-|----------+----------------------------------------------------|
-| =SPC= =o= =a=  | =org-agenda=                                         |
-| =SPC= =o= =c=  | =org-capture=                                        |
-| =SPC= =c=    | =org-capture= (the vanilla =C-c c= chord without evil) |
+| Key          | Command     | Description                                                                    |
+|--------------+-------------+--------------------------------------------------------------------------------|
+| =LEADER o a= | org-agenda  | Open agenda                                                                    |
+| =LEADER o c= | org-capture | Capture                                                                        |
+| =LEADER c=   | org-capture | Capture; restores the vanilla one-key chord (=C-c c=) when the leader is =C-c= |
 
 #+begin_src emacs-lisp
   ;; The leader `c' slot gives org-capture its vanilla C-c c chord

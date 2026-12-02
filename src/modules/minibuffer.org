@@ -118,5 +118,29 @@ without further integrations.
       :config
       (which-key-mode))
   #+end_src
+
+* Key bindings
+** Counsel
+| Key                | Command                    |
+|--------------------+----------------------------|
+| =M-x=              | counsel-M-x                |
+| =C-x C-f=          | counsel-find-file          |
+| =<f1> f=           | counsel-describe-function  |
+| =<f1> v=           | counsel-describe-variable  |
+| =<f1> o=           | counsel-describe-symbol    |
+| =LEADER j=         | counsel-git-grep           |
+| =LEADER k=         | counsel-ag                 |
+| =C-S-o=            | counsel-rhythmbox          |
+| =C-r= (minibuffer) | counsel-minibuffer-history |
+
+** Consult
+| Key       | Command         |
+|-----------+-----------------|
+| =M-s M-g= | consult-grep    |
+| =M-s M-f= | consult-find    |
+| =M-s M-o= | consult-outline |
+| =M-s M-l= | consult-line    |
+| =M-s M-b= | consult-buffer  |
+
 * References
   - [[https://protesilaos.com/codelog/2024-02-17-emacs-modern-minibuffer-packages/][Emacs modern minibuffer packages]]

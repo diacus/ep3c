@@ -58,3 +58,9 @@ Perl"]] post.
   (add-hook 'cperl-mode-hook 'cperl-mode-custom-settings)
   (add-hook 'cperl-mode-hook 'cperl-mode-key-bindings)
 #+end_src
+
+* Key bindings
+| Key       | Command                            |
+|-----------+------------------------------------|
+| =C-c C-z= | inf-perl-run                       |
+| =C-c C-d= | spawn-run-perl-debugger-with-stdin |

@@ -3,16 +3,9 @@
 #+STARTUP: overview
 
 * Docker
-Add support for managing Docker containers, images, volumes, networks,
-contexts and docker-compose
+Add support for managing Docker containers, images, volumes, networks, contexts and docker-compose.
 
-Docker lives on the leader's uppercase =D= slot (with evil that is
-=SPC D=, without it =C-c D=): uppercase, to stay clear of the leader
-=d= subtree, which the dap module speaks for.  Binding through
-=ep3c-define-key= keeps the chord load-order-proof: a plain
-=global-map= =C-c D= binding races the leader map for the =C-c=
-prefix and loses in the non-evil regime, whichever module loads
-second.
+Docker lives on the leader's uppercase =D= slot (with evil that is =SPC D=, without it =C-c D=): uppercase, to stay clear of the leader =d= subtree, which the dap module speaks for.  Binding through =ep3c-define-key= keeps the chord load-order-proof: a plain =global-map= =C-c D= binding races the leader map for the =C-c= prefix and loses in the non-evil regime, whichever module loads second.
 
 #+begin_src emacs-lisp
   (use-package docker
@@ -23,8 +16,14 @@ second.
     "D" #'docker)
 #+end_src
 
-Use =M-x docker=, select a resource then mark or unmark items using
-the following keybindings (for more possibilities, check out [[https://github.com/politza/tablist][tablist]]):
+* Key bindings
+** Leader
+| Key        | Command | Description             |
+|------------+---------+-------------------------|
+| =LEADER D= | docker  | Manage Docker resources |
+
+** Docker buffers
+Use =M-x docker=, select a resource then mark or unmark items using the following keybindings (for more possibilities, check out [[https://github.com/politza/tablist][tablist]]):
 
 | Binding   | Description          |
 |-----------+----------------------|
@@ -40,7 +39,7 @@ the following keybindings (for more possibilities, check out [[https://github.co
 | =>=       | Enlarge column       |
 | =C-c C-e= | Export to CSV        |
 
-*** Editing Dockerfiles
+** Editing Dockerfiles
 Writing Dockerfiles is made easier with =dockerfile-mode=, which
 provides syntax hightlighting, indentation, and command customization.
 

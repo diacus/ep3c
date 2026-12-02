@@ -17,3 +17,12 @@
      magit-log-arguments '("-n256" "--graph" "--decorate" "--color")
      magit-diff-refine-hunk t))
 #+end_src
+
+* Key bindings
+| Key          | Command                     | Description           |
+|--------------+-----------------------------+-----------------------|
+| =LEADER g g= | magit                       | Open Magit status     |
+| =LEADER g f= | magit-find-file             | Find file in git      |
+| =LEADER g F= | magit-find-file-other-frame | Find file other frame |
+| =LEADER g l= | magit-log-current           | Log current branch    |
+| =LEADER g b= | magit-log-all-branches      | Log all branches      |

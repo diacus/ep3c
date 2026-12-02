@@ -151,6 +151,11 @@ on a new line and all."
               #'ep3c-scratch-eval-print-as-comment)
 #+end_src
 
+* Key bindings
+| Key   | Command                            |
+|-------+------------------------------------|
+| =C-j= | ep3c-scratch-eval-print-as-comment |
+
 * No syntax checking
 
 The =*scratch*= buffer inherits =flycheck-mode= because

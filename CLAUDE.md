@@ -104,7 +104,7 @@ The `init--with-ensure-frame-ready` macro in `init.el` runs its body either imme
 - **`:hook (MODE . FN)`** wires up major/minor mode hooks; many modules use `:hook` instead of explicit `add-hook`.
 - **OS guards**: `when (member system-type '(ms-dos windows-nt cygwin))` for Windows-only behavior, `unless (member system-type '(ms-dos windows-nt cygwin))` for Unix-only (vterm, multi-vterm, projectile-vterm). Themes also branch on `system-type` (theme.org).
 - **Cross-module notes**: `evil.org` references `orgmode.org` explicitly because `evil-org` is configured there, not in `evil.org`. When adding features tied to another module's package, follow the existing convention of co-locating with the language/mode module.
-- **Key bindings**: leader is `SPC` in Evil normal state. Existing top-level prefixes — `SPC p` (project), `SPC g` (git/magit), `SPC o` (org/shell), `SPC d` (dap), `SPC c` (compile), `SPC ;` (visual comment), plus global `M-0`/`C-x t` (treemacs), `C-c d` (docker), `C-x /` (engine-mode). See `README.org` for the full table — match the existing prefixes when adding bindings.
+- **Key bindings**: leader is `SPC` in Evil normal state. Existing top-level prefixes — `SPC p` (project), `SPC g` (git/magit), `SPC o` (org/shell), `SPC d` (dap), `SPC c` (compile), `SPC ;` (visual comment), `SPC e` (treemacs), `SPC D` (docker), plus global `M-0` (treemacs) and `C-x /` (engine-mode). Each module documents its bindings in a `Key bindings` section; `README.org` keeps the leader convention and links to those sections — match the existing prefixes when adding bindings.
 
 ## Load-order gotchas (worth knowing before editing)
 

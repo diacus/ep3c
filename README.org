@@ -64,222 +64,44 @@ The suite covers the modules under =src/modules/= and the installer:
 ** Leader Key
 Most keybindings hang from a leader key.  With the evil module it is =ep3c-evil-leader= (default =SPC=); without it =ep3c-non-evil-leader= (default =C-c=), and =ep3c-define-key= re-points the whole tree -- the modules write their keys leader-relative either way.  Both are customization variables: set them with =M-x customize-variable= or in =custom.el=.  =C-c= is the namespace the manual reserves for the user, so in any buffer whose major mode binds =C-c C-x= chords the local mode wins over the leader; =which-key= shows the full tree under either leader.
 
-The tables below write =LEADER x y=: read as =SPC x y= with evil or =C-c x y= without it (or whatever key you customized the regime's leader to).  With evil, leader chords are live in normal and visual state -- the two states whose keys are commands -- and never in emacs state, where =SPC= types a space; bindings inside emacs state exist only through a major-mode map (dap's =d= tree on its =wanted-buffer= maps is the in-repo case).  Language modules may override leaves of the =LEADER p= run subtree inside their own major modes: =LEADER p r r= is the reserved leaf for "the language's REPL" (haskell registers =haskell-interactive-bring= there), and each override is bounded to that language's buffers only.
+The tables in the module documentation write =LEADER x y=: read as =SPC x y= with evil or =C-c x y= without it (or whatever key you customized the regime's leader to).  With evil, leader chords are live in normal and visual state -- the two states whose keys are commands -- and never in emacs state, where =SPC= types a space; bindings inside emacs state exist only through a major-mode map (dap's =d= tree on its =wanted-buffer= maps is the in-repo case).  Language modules may override leaves of the =LEADER p= run subtree inside their own major modes: =LEADER p r r= is the reserved leaf for "the language's REPL" (haskell registers =haskell-interactive-bring= there), and each override is bounded to that language's buffers only.
 
-*** Projects (=LEADER p=)
-| Key        | Command                                 | Description               |
-|------------+-----------------------------------------+---------------------------|
-| =LEADER p p= | projectile-switch-project               | Switch project            |
-| =LEADER p f= | projectile-find-file                    | Find file in project      |
-| =LEADER p F= | projectile-find-file-other-frame        | Find file in other frame  |
-| =LEADER p b= | projectile-switch-to-buffer             | Switch buffer in project  |
-| =LEADER p B= | projectile-switch-to-buffer-other-frame | Switch buffer other frame |
-| =LEADER p k= | projectile-kill-buffers                 | Kill project buffers      |
-| =LEADER p c= | projectile-compile-project              | Compile project           |
-| =LEADER p t= | projectile-test-project                 | Test project              |
+** By module
+Each keybinding table lives in the module that defines the bindings:
 
-**** Run (=LEADER p r=)
-Lowercase opens the REPL in a popup window at the bottom, uppercase
-selects it in the current window. All of them run in the project
-root and reuse the project's own buffer.
-| Key          | Command                   | Description                                                                                                                                                                                |
-|--------------+---------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| =LEADER p r s= | projectile--popup-shell   | shell popup                                                                                                                                                                                |
-| =LEADER p r S= | projectile-run-shell      | shell in current window                                                                                                                                                                    |
-| =LEADER p r g= | projectile--popup-ghostel | ghostel popup                                                                                                                                                                              |
-| =LEADER p r G= | projectile-run-ghostel    | ghostel in current window                                                                                                                                                                  |
-| =LEADER p r e= | projectile--popup-eshell  | eshell popup                                                                                                                                                                               |
-| =LEADER p r E= | projectile-run-eshell     | eshell in current window                                                                                                                                                                   |
-| =LEADER p r t= | projectile--popup-term    | term popup (Unix)                                                                                                                                                                          |
-| =LEADER p r T= | projectile-run-term       | term in current window (Unix)                                                                                                                                                              |
-| =LEADER p r v= | projectile--popup-vterm   | vterm popup (Unix)                                                                                                                                                                         |
-| =LEADER p r V= | projectile-run-vterm      | vterm in current window (Unix)                                                                                                                                                             |
-| =LEADER p r i= | projectile--popup-ielm    | ielm popup                                                                                                                                                                                 |
-| =LEADER p r I= | projectile-run-ielm       | ielm in current window                                                                                                                                                                     |
-| =LEADER p r r= | (per-mode)                | The language's REPL: language modules override this leaf inside their modes (haskell: =haskell-interactive-bring=); not a popup/uppercase pair -- one leaf, only where a language defines it |
-
-*** Git/Magit (=LEADER g=)
-| Key        | Command                     | Description           |
-|------------+-----------------------------+-----------------------|
-| =LEADER g g= | magit                       | Open Magit status     |
-| =LEADER g f= | magit-find-file             | Find file in git      |
-| =LEADER g F= | magit-find-file-other-frame | Find file other frame |
-| =LEADER g l= | magit-log-current           | Log current branch    |
-| =LEADER g b= | magit-log-all-branches      | Log all branches      |
-
-*** Org Mode (=LEADER o=)
-| Key        | Command     | Description                                                                |
-|------------+-------------+----------------------------------------------------------------------------|
-| =LEADER o a= | org-agenda  | Open agenda                                                                |
-| =LEADER o c= | org-capture | Capture                                                                    |
-| =LEADER c=   | org-capture | Capture; restores the vanilla one-key chord (=C-c c=) when the leader is =C-c= |
-
-*** Writing mode (=LEADER w=)
-=ep3c-writing-mode= is a buffer-local prose display: soft wrapping
-(~visual-line-mode~) with a centered reading column
-(~visual-fill-column-mode~ following through ~visual-line-mode-hook~); in
-org buffers it also hides emphasis markers (buffer-locally) and enables
-the heading/tag and table compaction modes; in markdown buffers it hides
-markup and URLs and shows inline images.  Toggling it off reverts
-everything to the stock display.  New org and markdown buffers start in
-the mode when the customization ~ep3c-writing-mode-on-startup~ (default
-=t~) is on; no other ~text-mode~ buffers are touched automatically.
-| Key        | Command             | Description                      |
-|------------+---------------------+----------------------------------|
-| =LEADER w t= | ep3c-writing-mode | Toggle the writing display per buffer |
-
-*** Markdown (=LEADER m=)
-Bound in markdown/gfm buffers for independent, per-buffer display toggles
-on top of (or instead of) the writing mode.
-| Key        | Command                                       | Description                   |
-|------------+-----------------------------------------------+-------------------------------|
-| =LEADER m p= | native-md-preview-toggle                     | Toggle the live preview window |
-| =LEADER m m= | markdown-toggle-markup-hiding                | Hide/show markup              |
-| =LEADER m u= | markdown-toggle-url-hiding                   | Hide/show URLs                |
-| =LEADER m i= | markdown-toggle-inline-images                | Show/remove inline images     |
-| =LEADER m a= | markdown-toggle-math                         | Toggle math rendering         |
-| =LEADER m f= | markdown-toggle-fontify-code-blocks-natively | Toggle native code block faces |
-| =LEADER m b= | markdown-toggle-gfm-checkbox                 | Toggle GFM checkbox           |
-
-*** Terminal (=LEADER t=)
-The lowercase key opens the shell in a popup window, the uppercase
-one in the current window.
-| Key        | Command                 | Description                        |
-|------------+-------------------------+------------------------------------|
-| =LEADER t v= | shell--popup-vterm      | New vterm popup (Unix)             |
-| =LEADER t V= | multi-vterm             | New vterm in current window (Unix) |
-| =LEADER t g= | shell--popup-ghostel    | New ghostel popup                  |
-| =LEADER t G= | ghostel                 | ghostel in current window          |
-| =LEADER t s= | shell--popup-shell      | shell popup                        |
-| =LEADER t S= | shell                   | shell in current window            |
-| =LEADER t t= | shell--popup-term       | term popup                         |
-| =LEADER t T= | term                    | term in current window             |
-| =LEADER t e= | shell--popup-eshell     | eshell popup                       |
-| =LEADER t E= | eshell                  | eshell in current window           |
-| =LEADER t i= | shell--popup-ielm       | ielm popup                         |
-| =LEADER t I= | ielm                    | ielm in current window             |
-| =LEADER t p= | shell--popup-powershell | PowerShell popup (Windows)         |
-| =LEADER t P= | powershell              | PowerShell in current window       |
-
-Note that =LEADER p r v= and =LEADER p r V= run a vterm in the project root,
-via projectile (see Run =LEADER p r=).
-
-*** AI (=LEADER a=)
-Tools to talk to Large Language Models.
-| Key        | Command                   | Description                     |
-|------------+---------------------------+---------------------------------|
-| =LEADER a c= | claudemacs-transient-menu | Claudemacs sessions and actions |
-
-*** Debug/DAP (=LEADER d=)
-| Key        | Command               | Description         |
-|------------+-----------------------+---------------------|
-| =LEADER d d= | dap-debug             | Start debug session |
-| =LEADER d c= | dap-continue          | Continue execution  |
-| =LEADER d e= | dap-debug-edit-template | Edit the debug session template |
-| =LEADER d n= | dap-next              | Step over           |
-| =LEADER d i= | dap-step-in           | Step into           |
-| =LEADER d o= | dap-step-out          | Step out            |
-| =LEADER d b t= | dap-breakpoint-toggle | Toggle breakpoint   |
-| =LEADER d b l= | dap-ui-breakpoints    | Show breakpoints    |
-| =LEADER d l= | dap-ui-locals         | Show locals         |
-| =LEADER d s= | dap-ui-sessions       | Show sessions       |
-| =LEADER d r= | dap-ui-repl           | Debug REPL          |
-
-*** Compile
-| Key        | Command         | Description            |
-|------------+-----------------+------------------------|
-| =LEADER c c= | haskell-compile | Compile (haskell-mode) |
-
-*** Programming
-Comment toggling, one chord for every language: in visual state it toggles the selection, in normal state the current line.  In org buffers the major mode keeps its own =org-toggle-comment= on the literal =C-c ;=, which wins there.
-| Key      | Command             | Description                         |
-|----------+---------------------+-------------------------------------|
-| =LEADER ;= | ep3c-comment-toggle | Toggle comments (selection or line) |
-
-*** Tree (=LEADER e=)
-The treemacs file-tree commands hang from the leader (=C-c e …= in the non-evil regime): the upstream-recommended =C-x t= chords collide with tab-bar's =C-x t= prefix on Emacs 29+, replacing its whole tree.  They are also bound in treemacs' own evil state, so =LEADER e e= closes the tree when the cursor is already inside the treemacs window.
-| Key        | Command                       |
-|------------+-------------------------------|
-| =LEADER e e= | treemacs                      |
-| =LEADER e 1= | treemacs-delete-other-windows |
-| =LEADER e d= | treemacs-select-directory     |
-| =LEADER e b= | treemacs-bookmark             |
-| =LEADER e f= | treemacs-find-file            |
-| =LEADER e g= | treemacs-find-tag             |
-
-*** Docker (=LEADER D=)
-Lives on the leader's uppercase =D= slot, inside the which-key leader tree; uppercase to stay clear of the =LEADER d= dap subtree. Bound through =ep3c-define-key=: a plain =C-c D= =global-map= binding would race the leader map for the =C-c= prefix in the non-evil regime and lose, load-order dependent.
-| Key        | Command |
-|------------+---------|
-| =LEADER D=   | docker  |
-
-** Global Keybindings
-Chords that are *not* on the leader and live directly on =global-map=.  The leader-bound treemacs tree and docker commands are documented in their own sections above (Tree and Docker); only their genuinely keymap-root chords remain here.
-
-*** Treemacs
-| Key        | Command                |
-|------------+------------------------|
-| =M-0=        | treemacs-select-window |
-
-*** Engine Mode
-| Key   | Command                  |
-|-------+--------------------------|
-| =C-x /= | engine-mode-prefixed-map |
-
-** Minibuffer/Completion
-*** Counsel
-| Key              | Command                    |
-|------------------+----------------------------|
-| =M-x=              | counsel-M-x                |
-| =C-x C-f=          | counsel-find-file          |
-| =<f1> f=           | counsel-describe-function  |
-| =<f1> v=           | counsel-describe-variable  |
-| =<f1> o=           | counsel-describe-symbol    |
-| =LEADER j=         | counsel-git-grep           |
-| =LEADER k=         | counsel-ag                 |
-| =C-S-o=            | counsel-rhythmbox          |
-| =C-r= (minibuffer) | counsel-minibuffer-history |
-
-*** Consult
-| Key     | Command         |
-|---------+-----------------|
-| =M-s M-g= | consult-grep    |
-| =M-s M-f= | consult-find    |
-| =M-s M-o= | consult-outline |
-| =M-s M-l= | consult-line    |
-| =M-s M-b= | consult-buffer  |
-
-** Mode-Specific
-*** Perl (cperl-mode)
-| Key     | Command                 |
-|---------+-------------------------|
-| =C-c C-z= | inf-perl-run            |
-| =C-c C-d= | spawn-run-perl-debugger |
-
-*** Scratch (lisp-interaction-mode)
-| Key     | Command                        |
-|---------+--------------------------------|
-| =C-j=     | ep3c-scratch-eval-print-as-comment |
-
-The =C-x C-e= command line editor is the [[https://github.com/diacus/shell-edit.el][shell-edit]] package,
-which ep3c pulls in through quelpa; the commands below are its.
-
-*** Vterm (vterm-mode)
-| Key       | Command          | Description                                                                                          |
-|-----------+------------------+------------------------------------------------------------------------------------------------------|
-| =C-x C-e= | shell-edit-vterm | Edit the shell's current command line in its own buffer; =C-c C-c= puts it back on the prompt (Unix) |
-
-*** Eshell (eshell-mode)
-| Key       | Command           | Description                                                                           |
-|-----------+-------------------+---------------------------------------------------------------------------------------|
-| =C-x C-e= | shell-edit-eshell | Edit the current command line in its own buffer; =C-c C-c= puts it back on the prompt |
-
-*** Shell (shell-mode, any comint REPL)
-| Key       | Command           | Description                                                                           |
-|-----------+-------------------+---------------------------------------------------------------------------------------|
-| =C-x C-e= | shell-edit-comint | Edit the current command line in its own buffer; =C-c C-c= puts it back on the prompt |
-
-*** Term (term-mode)
-| Key       | Command         | Description                                                                                                    |
-|-----------+-----------------+----------------------------------------------------------------------------------------------------------------|
-| =C-x C-e= | shell-edit-term | Edit the current command line in its own buffer; in char mode the other raw =C-x= chords still reach the shell |
+- Projects (=LEADER p=), including the run/REPL subtree (=LEADER p r=) --
+  [[file:src/modules/projectile.org::*Key bindings][projectile module]]
+- Git/Magit (=LEADER g=) --
+  [[file:src/modules/version-control.org::*Key bindings][version-control module]]
+- Org mode (=LEADER o=) --
+  [[file:src/modules/orgmode.org::*Key bindings][orgmode module]]
+- Writing mode (=LEADER w=) --
+  [[file:src/modules/writing.org::*Key bindings][writing module]]
+- Markdown (=LEADER m=) --
+  [[file:src/modules/markdown.org::*Key bindings][markdown module]]
+- Terminal (=LEADER t=) --
+  [[file:src/modules/shell.org::*Key bindings][shell module]]
+- PowerShell (=LEADER t p=, Windows) --
+  [[file:src/modules/windows.org::*Key bindings][windows module]]
+- AI (=LEADER a=) --
+  [[file:src/modules/claudemacs.org::*Key bindings][claudemacs module]]
+- Debug/DAP (=LEADER d=) --
+  [[file:src/modules/lsp.org::*Key bindings][lsp module]]
+- Compile (=LEADER c=) --
+  [[file:src/modules/haskell.org::*Key bindings][haskell module]]
+- Programming (=LEADER ;=) --
+  [[file:src/modules/prog-mode.org::*Key bindings][prog-mode module]]
+- Tree (=LEADER e=) and the global =M-0= --
+  [[file:src/modules/treemacs.org::*Key bindings][treemacs module]]
+- Docker (=LEADER D=) --
+  [[file:src/modules/docker.org::*Key bindings][docker module]]
+- Engine Mode (=C-x /=) --
+  [[file:src/modules/engine-mode.org::*Key bindings][engine-mode module]]
+- Counsel and Consult --
+  [[file:src/modules/minibuffer.org::*Key bindings][minibuffer module]]
+- Perl --
+  [[file:src/modules/perl.org::*Key bindings][perl module]]
+- Scratch --
+  [[file:src/modules/scratch.org::*Key bindings][scratch module]]
+- Shell edit (=C-x C-e= in vterm, eshell, shell and term) --
+  [[file:src/modules/shell.org::*Shell edit][shell module]]

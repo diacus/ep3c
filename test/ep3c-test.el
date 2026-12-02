@@ -31,6 +31,9 @@
 ;;   chords as =LEADER x y= (the placeholder for
 ;;   `ep3c-evil-leader'/`ep3c-non-evil-leader'), never literally as
 ;;   =SPC x y=.
+;; - leader chord documentation: every chord a module binds through
+;;   `ep3c-define-key' has a =LEADER …= row in that same module; the
+;;   README keeps the leader convention and links to those tables.
 ;; - leader-key tree conventions: the leader `o' subtree is bound
 ;;   by orgmode.org only (haskell's old `LEADER o r' REPL binding
 ;;   predates the org-only convention), and language modules
@@ -597,41 +600,46 @@ and passes."
                            failures))))))))))
     (should-not failures)))
 
-(defun ep3c-test--leader-chords ()
+(defun ep3c-test--leader-chords (&optional modules)
   "Every leader-relative key `ep3c-define-key' binds, as SPC-prefixed chords.
 Only `ep3c-define-key' forms count: their keys are leader-relative
 by contract.  Raw `define-key'/`global-set-key' chords are the
-non-leader surface (README tables them separately) and are not
-collected here."
+non-leader surface (documented in the modules' own tables) and are
+not collected here.  MODULES defaults to `ep3c-test-modules'."
   (let (chords)
-    (dolist (module ep3c-test-modules)
+    (dolist (module (or modules ep3c-test-modules))
       (dolist (elisp (ep3c-test--tangle-module module))
         (dolist (form (ep3c-test--read-forms elisp))
           (dolist (call (ep3c-test--scan-forms form))
-            (let ((args (cddr call)))
+            ;; Skip the state list and the keymap: the key/command
+            ;; pairs start at the fourth element.
+            (let ((args (cdddr call)))
               (while (and (cadr args) (stringp (car args)))
                 (cl-pushnew (concat "SPC " (car args)) chords
                             :test #'equal)
                 (setq args (cddr args))))))))
     chords))
 
-(ert-deftest ep3c-test-readme-documents-leader-bindings ()
-  "Every leader chord the modules bind has a =LEADER …= row in README.
+(ert-deftest ep3c-test-modules-document-leader-bindings ()
+  "Every leader chord a module binds has a =LEADER …= row in that module.
 Keybinding tables drift quietly: a chord added to a module is
-invisible to anyone reading the README only.  Chords collected by
-`ep3c-test--leader-chords' must each appear in the README as
-=LEADER key=."
-  (let ((readme (with-temp-buffer
-                  (insert-file-contents
-                   (expand-file-name "README.org" ep3c-test-root))
-                  (buffer-string)))
-        missing)
-    (dolist (chord (ep3c-test--leader-chords))
-      (let ((row (concat "=LEADER " (substring chord 4) "=")))
-        (unless (string-search row readme)
-          (push (format "leader chord %S has no README row %S" chord row)
-                missing))))
-    (should-not missing)))
+invisible to anyone reading that module only.  Chords collected by
+`ep3c-test--leader-chords' for a module must each appear in the same
+module as =LEADER key=.  The README keeps only the leader
+convention and links to these tables."
+  (dolist (module ep3c-test-modules)
+    (ert-info ((format "Module %s" (file-name-nondirectory module)))
+      (let ((text (with-temp-buffer
+                    (insert-file-contents module)
+                    (buffer-string)))
+            missing)
+        (dolist (chord (ep3c-test--leader-chords (list module)))
+          (let ((row (concat "=LEADER " (substring chord 4) "=")))
+            (unless (string-search row text)
+              (push (format "leader chord %S has no module row %S"
+                            chord row)
+                    missing))))
+        (should-not (nreverse missing))))))
 
 (ert-deftest ep3c-test-modules-have-title ()
   "Every module declares a non-empty #+TITLE: property."

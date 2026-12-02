@@ -2,9 +2,7 @@
 #+AUTHOR: Diacus Magnuz
 #+STARTUP: overview
 
-The client for [[https://github.com/Microsoft/language-server-protocol/][Language Server Protocol]], [[https://emacs-lsp.github.io/lsp-mode/][lsp-mode]] aims to provide
-IDE-like experience by providing optional integration with the most
-popular Emacs packages like =company=, =flycheck= and =projectile=.
+The client for [[https://github.com/Microsoft/language-server-protocol/][Language Server Protocol]], [[https://emacs-lsp.github.io/lsp-mode/][lsp-mode]] aims to provide IDE-like experience by providing optional integration with the most popular Emacs packages like =company=, =flycheck= and =projectile=.
 
 #+begin_src emacs-lisp
   (use-package lsp-mode
@@ -59,3 +57,19 @@ popular Emacs packages like =company=, =flycheck= and =projectile=.
     :hook ((lsp-mode . lsp-enable-which-key-integration))
     :init (yas-global-mode))
 #+end_src
+
+* Key bindings
+In DAP buffers the debug commands hang from the =LEADER d= prefix.
+| Key            | Command                 | Description                     |
+|----------------+-------------------------+---------------------------------|
+| =LEADER d d=   | dap-debug               | Start debug session             |
+| =LEADER d c=   | dap-continue            | Continue execution              |
+| =LEADER d e=   | dap-debug-edit-template | Edit the debug session template |
+| =LEADER d n=   | dap-next                | Step over                       |
+| =LEADER d i=   | dap-step-in             | Step into                       |
+| =LEADER d o=   | dap-step-out            | Step out                        |
+| =LEADER d b t= | dap-breakpoint-toggle   | Toggle breakpoint               |
+| =LEADER d b l= | dap-ui-breakpoints      | Show breakpoints                |
+| =LEADER d l=   | dap-ui-locals           | Show locals                     |
+| =LEADER d s=   | dap-ui-sessions         | Show sessions                   |
+| =LEADER d r=   | dap-ui-repl             | Debug REPL                      |

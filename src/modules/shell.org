@@ -7,22 +7,29 @@ related key bindings live under the =SPC t= prefix: the lowercase key
 opens the shell in a popup window, the uppercase one opens it in the
 current window.
 
-- =SPC= + =t= + =v= :: a new vterm buffer in a popup window (UNIX only)
-- =SPC= + =t= + =V= :: a new vterm buffer in the current window (UNIX only)
-- =SPC= + =t= + =g= :: a new ghostel terminal in a popup window
-- =SPC= + =t= + =G= :: a new ghostel terminal in the current window
-- =SPC= + =t= + =s= :: shell in a popup window
-- =SPC= + =t= + =S= :: shell in the current window
-- =SPC= + =t= + =t= :: term in a popup window
-- =SPC= + =t= + =T= :: term in the current window
-- =SPC= + =t= + =e= :: eshell in a popup window
-- =SPC= + =t= + =E= :: eshell in the current window
-- =SPC= + =t= + =i= :: ielm in a popup window
-- =SPC= + =t= + =I= :: ielm in the current window
+* Key bindings
+| Key          | Command              | Description                        |
+|--------------+----------------------+------------------------------------|
+| =LEADER t v= | shell--popup-vterm   | New vterm popup (Unix)             |
+| =LEADER t V= | multi-vterm          | New vterm in current window (Unix) |
+| =LEADER t g= | shell--popup-ghostel | New ghostel popup                  |
+| =LEADER t G= | ghostel              | ghostel in current window          |
+| =LEADER t s= | shell--popup-shell   | shell popup                        |
+| =LEADER t S= | shell                | shell in current window            |
+| =LEADER t t= | shell--popup-term    | term popup                         |
+| =LEADER t T= | term                 | term in current window             |
+| =LEADER t e= | shell--popup-eshell  | eshell popup                       |
+| =LEADER t E= | eshell               | eshell in current window           |
+| =LEADER t i= | shell--popup-ielm    | ielm popup                         |
+| =LEADER t I= | ielm                 | ielm in current window             |
 
-The =SPC t p= and =SPC t P= bindings, for PowerShell, belong to the
-[[file:windows.org][windows module]].
+The =LEADER t p= and =LEADER t P= bindings, for PowerShell, belong to
+the [[file:windows.org][windows module]].
 
+Note that =LEADER p r v= and =LEADER p r V= run a vterm in the project
+root, via projectile (see [[file:projectile.org::*Key bindings][Run =LEADER p r=]]).
+
+* Popup windows
 The [[https://github.com/diacus/popup-window.el][popup-window.el]] package provides the =make-repl-popup= macro to
 wrap REPL-launching functions inside popup windows.  The popup shows
 up in a side window at the bottom of the frame, taking 30% of its
@@ -174,3 +181,23 @@ char-mode term, the buffer for eshell and comint -- and bind their
                         :repo "diacus/shell-edit.el"
                         :commit "v0.1.1"))
 #+end_src
+
+** Vterm (vterm-mode)
+| Key       | Command          | Description                                                                                          |
+|-----------+------------------+------------------------------------------------------------------------------------------------------|
+| =C-x C-e= | shell-edit-vterm | Edit the shell's current command line in its own buffer; =C-c C-c= puts it back on the prompt (Unix) |
+
+** Eshell (eshell-mode)
+| Key       | Command           | Description                                                                           |
+|-----------+-------------------+---------------------------------------------------------------------------------------|
+| =C-x C-e= | shell-edit-eshell | Edit the current command line in its own buffer; =C-c C-c= puts it back on the prompt |
+
+** Shell (shell-mode, any comint REPL)
+| Key       | Command           | Description                                                                           |
+|-----------+-------------------+---------------------------------------------------------------------------------------|
+| =C-x C-e= | shell-edit-comint | Edit the current command line in its own buffer; =C-c C-c= puts it back on the prompt |
+
+** Term (term-mode)
+| Key       | Command         | Description                                                                                                    |
+|-----------+-----------------+----------------------------------------------------------------------------------------------------------------|
+| =C-x C-e= | shell-edit-term | Edit the current command line in its own buffer; in char mode the other raw =C-x= chords still reach the shell |

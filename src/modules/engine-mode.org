@@ -2,10 +2,7 @@
 #+AUTHOR: Diacus Magnuz
 #+STARTUP: overview
 
-[[https://github.com/hrs/engine-mode][engine-mode]] is a global minor mode for Emacs. It enables you to easily
-define search engines, bind them to keybindings, and query them from
-the comfort of your editor. Want to see it in action before? check it
-out on [[https://www.youtube.com/watch?v=MBhJBMYfWUo][YouTube]].
+[[https://github.com/hrs/engine-mode][engine-mode]] is a global minor mode for Emacs. It enables you to easily define search engines, bind them to keybindings, and query them from the comfort of your editor. Want to see it in action before? check it out on [[https://www.youtube.com/watch?v=MBhJBMYfWUo][YouTube]].
 
 #+begin_src emacs-lisp
   (use-package engine-mode
@@ -29,3 +26,8 @@ See more examples on [[https://github.com/hrs/engine-mode?tab=readme-ov-file#eng
                "https://duckduckgo.com/?q=%s"
                :keybinding "d")
 #+end_src
+
+* Key bindings
+| Key     | Command                  |
+|---------+--------------------------|
+| =C-x /= | engine-mode-prefixed-map |

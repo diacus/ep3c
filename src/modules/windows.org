@@ -43,3 +43,9 @@ window when the shell is gone."
       (add-to-list 'auto-mode-alist '("\\.kql\\'" . kql-mode)))
     )
 #+end_src
+
+* Key bindings
+| Key          | Command                 | Description                  |
+|--------------+-------------------------+------------------------------|
+| =LEADER t p= | shell--popup-powershell | PowerShell popup (Windows)   |
+| =LEADER t P= | powershell              | PowerShell in current window |

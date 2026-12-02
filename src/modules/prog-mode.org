@@ -18,6 +18,10 @@ In visual state it toggles the selection; in normal state, the
 current line.  Without evil the chord that lands on it is
 =C-c ;=, which =org-mode-map= shadows locally with =org-toggle-comment=
 in org buffers -- the mode-specific command wins where one exists.
+| Key        | Command             | Description                         |
+|------------+---------------------+-------------------------------------|
+| =LEADER ;= | ep3c-comment-toggle | Toggle comments (selection or line) |
+
 #+begin_src emacs-lisp
   (defun ep3c-comment-toggle ()
     "Toggle comments on the region, or on the current line without one."
