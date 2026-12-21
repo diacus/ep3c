@@ -101,6 +101,8 @@ Implement settings like the ones at [[https://librephoenix.com/2023-12-30-making
 * Evil Org
 [[https://github.com/Somelauw/evil-org-mode][evil-org]] package adds key-bindings to Emacs org-mode. Guarded on the module list: evil-org is an evil-only package (`(require 'evil)' at its top), and its `:hook' deferral would load it on the first org-mode buffer even with the evil.org module disabled -- quietly pulling evil, treemacs-evil and every `with-eval-after-load' rebind into the process.
 
+One of evil-org's own bindings is taken back in the ~:config~ below: evil-org maps ~gj~/~gk~ to ~org-forward-element~/~org-backward-element~ for element navigation, shadowing evil's default ~evil-next-visual-line~/~evil-previous-visual-line~, exactly the keys needed to walk soft-wrapped prose by display line. evil-org populates its keymap once at package load, so the ~:config~ -- running after the package file -- restores ~gj~/~gk~ deterministically; element navigation keeps ~gh~/~gl~/~gH~ and the ~ae~/~ie~ text objects.
+
 #+begin_src emacs-lisp
   (use-package evil-org
     :ensure t
@@ -109,8 +111,18 @@ Implement settings like the ones at [[https://librephoenix.com/2023-12-30-making
     :hook (org-mode . evil-org-mode)
     :config
     (require 'evil-org-agenda)
-    (evil-org-agenda-set-keys))
-      #+end_src
+    (evil-org-agenda-set-keys)
+    ;; evil-org populates its key themes once at load time, with
+    ;; `gj'/`gk' among its `g'-chord element navigation bindings, so
+    ;; this `:config', which runs after the package file with
+    ;; `use-package''s deferral, can simply take them back: in every
+    ;; other evil buffer they mean next/previous visual (screen) line,
+    ;; and prose needs that once lines wrap.  Element motion stays on
+    ;; `gh'/`gl'/`gH' and the ae/ie text objects.
+    (evil-define-minor-mode-key '(motion normal visual) 'evil-org-mode
+      (kbd "gj") #'evil-next-visual-line
+      (kbd "gk") #'evil-previous-visual-line))
+  #+end_src
 
 If Emacs runs inside a terminal, =TAB= key might not work as expected (being bound to =evil-jump-forward= instead of =org-tab= or =org-cycle=).
 
